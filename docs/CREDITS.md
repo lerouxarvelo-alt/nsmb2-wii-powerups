@@ -1,12 +1,12 @@
 # Credits and file ownership
 
-The project’s original C++, Python, JavaScript, documentation and standalone demo are available under the [MIT License](../LICENSE). Contributors keep their own copyright. Referenced tools and third-party projects retain their respective licenses.
+The project’s original C++, Python, JavaScript and documentation are available under the [MIT License](../LICENSE). Contributors keep their own copyright. Referenced tools and third-party projects retain their respective licenses.
 
 ## Build dependencies
 
 - **Gimzie and SMBNext contributors** maintain [nsmb2-headers](https://github.com/SMBNext/nsmb2-headers/tree/c4ad331052eb1014b6d442f5162d4e8815f0e811). The local build uses its class definitions, loader, service assembly and symbol addresses. Its [MIT notice](SMBNext-LICENSE.txt) is preserved here.
 - [RicBent’s Magwi](https://github.com/RicBent/magwi) and the [Arm GNU Toolchain](https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads) build and link the 3DS code.
-- [resvg-js](https://github.com/thx/resvg-js) renders the project’s vector art. [Zig](https://ziglang.org/) builds the standalone WebAssembly demo.
+- [resvg-js](https://github.com/thx/resvg-js) renders the project’s vector art.
 - [Unicorn](https://www.unicorn-engine.org/) executes ARM fixtures. [Azahar](https://github.com/azahar-emu/azahar) and [Luma3DS](https://github.com/LumaTeam/Luma3DS) were used for testing.
 
 ## Behavior and file-format references

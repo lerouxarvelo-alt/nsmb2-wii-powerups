@@ -20,7 +20,7 @@ jobs:
       - name: Review tracked files
         run: python3 -B tools/check_source.py
       - name: Check JavaScript syntax
-        run: for file in ui/*.cjs tests/*.cjs; do node --check "$file" || exit 1; done
+        run: for file in ui/*.cjs; do node --check "$file" || exit 1; done
       - name: Exercise source-only checks
         run: python3 -B tests/Source.py
       - name: Compile with GCC

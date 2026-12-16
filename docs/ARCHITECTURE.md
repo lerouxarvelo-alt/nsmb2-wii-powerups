@@ -1,6 +1,6 @@
 # Working on Wii Power-Ups
 
-The portable code is in [IceCore.hpp](../src/IceCore.hpp), [SuitCore.hpp](../src/SuitCore.hpp) and [Reserve.hpp](../src/Reserve.hpp). The 3DS adapter is [NSMB2.cpp](../src/NSMB2.cpp). The browser [test range](../preview/Range.hpp) supplies a tiny world and target objects to the same ice simulation.
+The portable code is in [IceCore.hpp](../src/IceCore.hpp), [SuitCore.hpp](../src/SuitCore.hpp) and [Reserve.hpp](../src/Reserve.hpp). The 3DS adapter is [NSMB2.cpp](../src/NSMB2.cpp). The [test fixture](../tests/Range.hpp) supplies a small world and target objects to the native ice tests.
 
 ## First change in five minutes
 
@@ -8,14 +8,9 @@ Try making a normal frozen block last seven seconds instead of five. This exampl
 
 1. Open [IceCore.hpp](../src/IceCore.hpp). Near the top, change `lifetime=300` to `lifetime=420`. Leave `warning=60` alone. The simulation runs 60 ticks per second, so the final second still warns the player.
 2. Run `python3 -B tools/test.py`. The freeze and thaw test in [Mechanics.cpp](../tests/Mechanics.cpp) advances the clock to the warning, then checks that the enemy returns.
-3. With [the demo tools](BUILDING.md#browser-demo) available, run the commands below. The final line should say `PASS Ground ice lifetime 420 ticks`.
+3. Look for `PASS  freeze, duplicate prevention, warning and thaw (420 ticks)` in the test output. Restore `300` and rerun the test to return to the release balance.
 
-```sh
-python3 -B tools/preview.py build/longer.html
-node tests/Preview.cjs build/longer.html
-```
-
-Open `build/longer.html`, choose Ground, shoot once and wait without picking the block up. The timing bar reads the C++ value directly. Ordinary floating blocks use a separate rule, so test the timing on land. Restore `300` to return to the release balance.
+Ordinary floating blocks use a separate rule. Check the timing on land when you try your change in-game.
 
 ## Where a change belongs
 

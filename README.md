@@ -10,13 +10,11 @@ Freeze a Goomba, carry it up a hill and throw it through a line of enemies. Skim
 
 The regular cartridge, other regions, co-op and Coin Rush are outside the supported setup.
 
-[Try the offline demo](https://github.com/lerouxarvelo-alt/nsmb2-wii-powerups/releases/latest/download/Ice-Flower-Test.html) · [Build and install](docs/BUILDING.md) · [Explore the code](docs/ARCHITECTURE.md) · [Contribute](CONTRIBUTING.md)
+[Download source](https://github.com/lerouxarvelo-alt/nsmb2-wii-powerups/releases/latest) · [Build and install](docs/BUILDING.md) · [Explore the code](docs/ARCHITECTURE.md) · [Contribute](CONTRIBUTING.md)
 
-## Try it
+## Build for 3DS
 
-**For the ice mechanics**, download [Ice-Flower-Test.html](https://github.com/lerouxarvelo-alt/nsmb2-wii-powerups/releases/latest/download/Ice-Flower-Test.html) and open it in a browser. Choose Ground, Air or Water. Press **Z** to shoot, hold **X** beside a frozen target, then release to throw. There are touch controls too. The demo runs the same C++ ice simulation against simple test targets. It needs no game files.
-
-**For the full mod**, follow the [build guide](docs/BUILDING.md). The release includes source and tools. A playable overlay requires files from your own USA Gold and New Super Mario Bros. Wii USA Rev 2 copies. Use the generated overlay locally.
+The release includes the mod source and build tools. Follow the [build and installation guide](docs/BUILDING.md) to create a playable overlay from your own USA Gold and New Super Mario Bros. Wii USA Rev 2 files. Keep the generated files private.
 
 ## In the game
 

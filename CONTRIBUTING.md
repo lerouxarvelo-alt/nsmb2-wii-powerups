@@ -12,7 +12,7 @@ python3 -B tests/Source.py
 CXX=clang++ python3 -B tools/test.py --sanitize
 ```
 
-GitHub runs the source checks on Linux with GCC and Clang. It never needs your game files. The [build guide](docs/BUILDING.md) covers the optional browser, transition, ARM and full overlay tests.
+GitHub runs the source checks on Linux with GCC and Clang. It never needs your game files. The [build guide](docs/BUILDING.md) covers the optional transition, ARM and full overlay tests.
 
 ## Where to start
 

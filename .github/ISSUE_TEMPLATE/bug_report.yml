@@ -21,7 +21,6 @@ body:
       options:
         - Physical 3DS or 2DS
         - Azahar
-        - Standalone browser demo
         - Other or build tools
     validations:
       required: true
@@ -29,7 +28,7 @@ body:
     id: setup
     attributes:
       label: Setup and starting point
-      description: Include game edition, level, character, previous and new forms, reserve item and any other active mods. For the demo include the scene and browser.
+      description: Include game edition, level, character, previous and new forms, reserve item and any other active mods.
       placeholder: USA Gold, 1-1, Luigi, Penguin → Propeller, Ice in reserve
     validations:
       required: true

@@ -1,7 +1,7 @@
 #pragma once
 
 // Stage units are pixels. Boxes are anchored at bottom centre, Y points up.
-// The game, native tests and browser range use the same deterministic rules.
+// The game and native tests use the same deterministic rules.
 namespace ice {
 constexpr int maxBlocks = 6, maxShots = 2;
 constexpr int lifetime=300, warning=60, hover=120;
@@ -32,7 +32,7 @@ struct Player {
     float vx=0, vy=0;
     bool invincible=false,swim=false,air=false,shortForm=false,swimming=false;
     int idle=0;
-    // Gold supplies this position on the frame the hand opens. Browser
+    // Gold supplies this position on the frame the hand opens. Native
     // tests and paired spin shots use the facing-based release instead.
     bool handRelease=false;
     float releaseX=0,releaseY=0;

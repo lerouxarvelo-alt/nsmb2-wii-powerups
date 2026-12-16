@@ -7,18 +7,8 @@ Run commands from the root of this repository. The examples use a POSIX shell. T
 | Goal | Requirements |
 | --- | --- |
 | [Work on the simulation](../CONTRIBUTING.md) | Python 3.9+ and a C++17 compiler. No game files. |
-| [Build the browser demo](#browser-demo) | Python and [Zig 0.13.0](https://ziglang.org/download/). Node.js runs the optional smoke test. |
 | [Build the 3DS overlay](#full-build) | The toolchain below, ten extracted USA Gold files and eight extracted USA Wii Rev 2 files. |
 | [Exercise compiled ARM code](#extra-checks) | The full toolchain, prepared Wii inputs and [Unicorn 2.1.4](https://pypi.org/project/unicorn/2.1.4/). The test uses a blank executable fixture. |
-
-## Browser demo
-
-```sh
-python3 -B tools/preview.py
-node tests/Preview.cjs
-```
-
-Open `build/Ice-Flower-Test.html` locally. You can pass a new output filename to both commands. The builder refuses to overwrite an existing file. It embeds a WebAssembly build of [Bindings.cpp](../preview/Bindings.cpp) in [Range.html.in](../preview/Range.html.in). The demo has its own controls and test objects.
 
 ## Full build
 

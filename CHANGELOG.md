@@ -20,4 +20,4 @@ This version corresponds to the 1.1 build tested on a physical 3DS.
 
 ### For contributors
 
-The source release includes standalone tests, an offline WebAssembly demo, a local Wii asset importer, the 3DS build tools and a read-only overlay verifier. The public archives contain no game files.
+The source release includes native tests, a local Wii asset importer, the 3DS build tools and a read-only overlay verifier. The public archives contain no game files.

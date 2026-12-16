@@ -1,4 +1,4 @@
-#include "../preview/Range.hpp"
+#include "Range.hpp"
 #include "../src/Terrain.hpp"
 #include <cassert>
 #include <cstdio>
@@ -78,7 +78,7 @@ int main() {
     play(g,g.s.blocks[0].time-warning);
     assert(g.s.blocks[0].cracking()); play(g,warning);
     assert(g.thawed==1 && !g.d[0].frozen && !g.d[0].gone && !g.s.busy());
-    puts("PASS  freeze, duplicate prevention, warning and thaw");
+    std::printf("PASS  freeze, duplicate prevention, warning and thaw (%d ticks)\n", lifetime);
     g.init(0); play(g,12,0,Range::Shoot); play(g,20,Range::Right|Range::Grab);
     assert(g.s.carrying() && !g.s.blocks[0].solid() && !g.s.fire(g.p));
     play(g,1);assert(g.s.blocks[0].phase==Phase::Held);

@@ -8,7 +8,7 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-EXTENSIONS = {".cjs", ".cpp", ".csv", ".hpp", ".in", ".json", ".md", ".py", ".svg", ".txt", ".yml"}
+EXTENSIONS = {".cjs", ".cpp", ".csv", ".hpp", ".json", ".md", ".py", ".svg", ".txt", ".yml"}
 TOP = {"LICENSE", ".gitignore", ".gitattributes"}
 GENERATED = {"FrostAtlas.hpp", "WiiTracks.hpp", "WiiWind.hpp", "WiiMeshes.hpp", "WiiItems.hpp"}
 SENSITIVE = re.compile(
