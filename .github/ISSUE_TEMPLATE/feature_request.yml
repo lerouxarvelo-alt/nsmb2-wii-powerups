@@ -1,0 +1,18 @@
+name: Gameplay idea
+description: Suggest a change to a move, interaction or tool.
+title: "[Idea] "
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you change?
+      description: A level, enemy or input sequence makes the idea easier to picture.
+    validations:
+      required: true
+  - type: textarea
+    id: test
+    attributes:
+      label: How would you tell it worked?
+      description: Include any behavior you want to preserve in other forms or underwater.
+    validations:
+      required: true

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ice Flower • Mechanics test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1229;color:#f0f7ff;min-height:100svh;display:grid;place-items:center;font-family:ui-rounded,"Avenir Next",system-ui,sans-serif;letter-spacing:-.02em}
+main{width:min(1080px,95vw,154svh);padding:20px 0}header,.status,nav,.keys,.brand,.actions,button{display:flex;align-items:center}
+header,.status{justify-content:space-between;gap:12px}header{margin:0 1px 20px}h1{font-size:clamp(26px,3vw,38px);letter-spacing:-.055em;margin:0;line-height:1.05;font-weight:850}
+.brand{gap:12px}.brand small{display:block;color:#adbfdb;margin-top:4px;font-size:14px;font-weight:550}
+#flake{width:44px;height:44px;color:#8aebff}
+button{cursor:pointer;border:0;font:inherit;justify-content:center;color:inherit;background:none;border-radius:9px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background .15s}
+button:focus-visible{outline:3px solid #ffbf65;outline-offset:3px}button:hover{background:#23375a}
+nav,.actions{gap:5px}nav{background:#141f3e;padding:5px;border-radius:13px}nav button{padding:9px 21px;font-weight:650;font-size:15px;color:#bbcaea}
+nav button[aria-pressed="true"]{background:#a0ebfa;color:#0a2643;box-shadow:0 2px 0 #53accf}
+.screen{position:relative;border-radius:16px;overflow:hidden;background:#1f3058;box-shadow:0 0 0 1px #334566,0 12px 36px #04072555}
+canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
+#overlay{position:absolute;inset:0;display:none;place-items:center;background:#06163288;font-weight:720;font-size:26px;letter-spacing:-.04em}
+.status{border-bottom:1px solid #263455;padding:14px 0}.status p{margin:0;line-height:1.5;font-weight:540;font-size:clamp(14px,1.6vw,17px)}
+.actions button{gap:6px;padding:8px 11px;color:#b3c8e7;font-size:14px;font-weight:600;white-space:nowrap}
+.keys{justify-content:space-between;gap:4px;padding-top:13px;flex-wrap:wrap}
+.keys button{font-weight:570;font-size:15px;gap:8px;padding:7px 6px;color:#c7d5ee}
+kbd{border-radius:6px;min-width:32px;display:inline-block;padding:6px 9px;background:#203055;border:1px solid #40547a;box-shadow:0 2px 0 #40547a;color:white;font:700 14px ui-monospace,monospace;text-align:center}
+.down kbd,button:active kbd{background:#a0ebfa;color:#0a2643;transform:translateY(2px);box-shadow:none}
+@media(max-width:760px){body{display:block}main{width:95vw;margin:auto;padding:15px 0}header{margin-bottom:14px}nav{gap:2px}nav button{font-size:13px;padding:9px 12px}.brand{gap:8px}.brand small{font-size:12px}#flake{width:32px;height:32px}.keys button{font-size:13px;flex:1 0 25%;flex-direction:column;gap:8px}kbd{width:100%;padding:10px 5px}.actions{gap:0}.actions button{font-size:12px;padding:6px}.screen{border-radius:10px}}
+@media(max-width:540px){header{flex-direction:column;align-items:flex-start}.brand small{margin:0}nav{width:100%}nav button{flex:1}.status{flex-wrap:wrap;padding:10px 0;gap:3px}.status p{min-height:42px}.actions{margin-left:auto}.keys{padding-top:6px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style></head>
+<body><main>
+<header><div class="brand"><svg viewBox="0 0 40 40" id="flake" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path id="ray" d="M20 2V38M14 6L20 12 26 6M14 34L20 28 26 34"/><use href="#ray" transform="rotate(60 20 20)"/><use href="#ray" transform="rotate(120 20 20)"/></svg>
+<div><h1>Ice Flower</h1><small>Standalone mechanics test</small></div></div>
+<nav aria-label="Test environment"><button aria-pressed="true">Ground</button><button aria-pressed="false">Air</button><button aria-pressed="false">Water</button></nav></header>
+<div class="screen"><canvas width="640" height="292" aria-label="Ice projectile testing area. Use arrow keys to move, Z to shoot and hold X to pick up a block."></canvas><div id="overlay">Paused</div></div>
+<div class="status"><p id="hint" aria-live="polite">Press Z to freeze the first target.</p>
+<div class="actions"><button id="pause" title="Pause or resume (P)">Ⅱ &nbsp;Pause</button><button id="restart" title="Restart (R)">↻ &nbsp;Restart</button></div></div>
+<div class="keys">
+<button data-bit="1"><kbd>←</kbd>Left</button><button data-bit="2"><kbd>→</kbd>Right</button>
+<button data-bit="4"><kbd>Space</kbd>Jump</button><button data-bit="8"><kbd>Z</kbd>Shoot</button>
+<button data-bit="16"><kbd>X</kbd>Hold to carry</button><button data-bit="32"><kbd>↓</kbd>Ground pound</button></div>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const wasm=Uint8Array.from(atob('__WASM__'),v=>v.charCodeAt(0));
+const core=new WebAssembly.Instance(new WebAssembly.Module(wasm)).exports;
+const freezeDuration=core.freezeDuration();
+const screenCanvas=$('canvas'), c=screenCanvas.getContext('2d');
+const width=640,height=292, floor=245, reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let level=0,paused=false,pressed=0,held=0,seed=8;
+const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function poly(color,...a){c.fillStyle=color;c.beginPath();for(let i=0;i<a.length;i+=2)c.lineTo(Math.round(a[i]),Math.round(a[i+1]));c.closePath();c.fill()}
+function grad(y,h,...colors){let g=c.createLinearGradient(0,y,0,y+h);colors.forEach((k,i)=>g.addColorStop(i/(colors.length-1),k));return g}
+function circle(x,y,r,col){for(let j=-r;j<=r;++j){let dx=Math.round(Math.sqrt(r*r-j*j));rect(x-dx,y+j,dx*2+1,1,col)}}
+function star(x,y,r,col){rect(x-r,y,2*r+1,1,col);rect(x,y-r,1,2*r+1,col);if(r>=4)rect(x-1,y-1,3,3,col)}
+function pine(x,y,s,dark,light,snow){
+ rect(x-1,y-s*.6,3,s*.6,dark);
+ for(let j=0;j<4;j++){
+  const a=s*(.12+j*.055),b=y-s*(.42+j*.17),w=s*.35;
+  poly(dark,x,b,x-a,b+w,x-2,b+w-2,x+a,b+w);
+  poly(light,x,b,x-a,b+w,x,b+w-5);
+  poly(snow,x,b,x-a*.86,b+w*.83,x-a*.41,b+w*.63,x-2,b+w*.63,x+2,b+w*.3,x+a*.67,b+w*.59);
+ }
+}
+function mountain(x,y,s,light,mid,shade,ice){
+ poly(mid,x-s*1.3,y+s,x-s*.63,y+s*.55,x-s*.51,y+s*.5,x,y,x+s*.28,y+s*.2,x+s*1.16,y+s);
+ poly(shade,x,y,x+s*.28,y+s*.2,x+s*1.16,y+s,x+s*.23,y+s,x+s*.08,y+s*.47,x+s*.16,y+s*.38);
+ poly(light,x-s*.63,y+s*.55,x-s*.51,y+s*.5,x,y,x-s*.1,y+s*.23,x-s*.3,y+s*.4,x-s*.24,y+s*.39,x-s*.73,y+s*.73);
+ poly(ice,x-s*.28,y+s*.28,x,y,x+s*.28,y+s*.2,x+s*.41,y+s*.32,x+s*.21,y+s*.21,x+s*.25,y+s*.3,x+s*.06,y+s*.135,x+s*.1,y+s*.26,x-s*.02,y+s*.13,x-s*.14,y+s*.31,x-s*.14,y+s*.21);
+}
+let back;
+function backdrop(){
+ seed=128;
+ const colors=[['#172450','#315ba2','#6ca3e9','#faadc3'],['#302254','#614595','#d789c4','#ffc7a8'],['#102b56','#136097','#389dbe','#97e7de']][level];
+ rect(0,0,width,height,grad(0,206,...colors));
+ for(let i=0;i<123;i++){let x=rnd()*640,y=rnd()*130;star(x,y,i%17?0:2,'#b6ebff')}
+ for(let i=0;i<640;i+=2){
+   let y=42+26*Math.sin(i*.011)+12*Math.sin(i*.023)+.045*i+(i>398?Math.sin(i*.048)*7:0);
+   let h=62+31*Math.sin(i*.034)+rnd()*8;
+   let col=level===1?'ffcc9a':'59ffdc';
+   rect(i,y-h,2,h,grad(y-h,h,'#'+col+'00','#'+col+'18','#'+col+'65','#'+col+'07'));
+ }
+ const mx=494,my=61;
+ circle(mx,my,44,'#cbe1ff0e');circle(mx,my,35,'#cbe1ff17');circle(mx,my,26,'#e6fcff');
+ circle(mx-9,my-4,5,'#d1efff');circle(mx-3,my-10,3,'#d1efff');circle(mx+10,my+8,6,'#d1efff');
+ for(let j=0;j<25;j++){let x=rnd()*680-40,y=74+rnd()*75;rect(x,y,12+rnd()*90,2+rnd()*3,'#ffd8eb36');rect(x+8,y-2,26,2,'#ebf1ff34')}
+ for(let i=-1;i<8;i++)mountain(i*94+8,95+rnd()*48,144,'#95bee5','#7590cd','#617cb9','#d3e6fb');
+ for(const [x,y,s] of [[35,86,161],[137,108,140],[248,69,181],[365,122,132],[443,105,140],[599,82,163]])
+   mountain(x,y,s,'#71a3d4','#4a78bb','#395599','#c5e9ff');
+ for(let x=0;x<640;++x){let y=177+Math.sin(x*.024)*13-8*Math.cos(x*.014);rect(x,y,1,100,'#34548a');if(x%4==1)pine(x,y+2,4+Math.floor(rnd()*16),'#34548a','#34548a','#5680ad')}
+ const hy=171,hx=384;
+ rect(hx,hy-23,44,28,'#263965');rect(hx+26,hy-36,7,17,'#263965');
+ poly('#1c3156',hx-5,hy-17,hx+12,hy-32,hx+36,hy-32,hx+50,hy-17);
+ poly('#d9efff',hx-6,hy-17,hx+11,hy-34,hx+36,hy-34,hx+51,hy-19,hx+47,hy-19,hx+34,hy-27,hx+11,hy-29,hx-2,hy-17);
+ for(let x=5;x<=37;x+=14){rect(hx+x-2,hy-16,10,12,'#ffc09b44');rect(hx+x,hy-14,6,8,'#ffb068');rect(hx+x,hy-14,6,4,'#ffeb9b')}
+ for(let x=0;x<640;++x){let y=194+Math.sin(x*.029)*8+Math.cos(x*.019)*10;
+   rect(x,y,1,100,'#223b6a');rect(x,y,1,3,'#789fcd');
+   if(x%11==0 && (x<365||x>432))pine(x,y+3,8+Math.floor(rnd()*44),'#213663','#285488','#73a9d3')}
+ for(let x=0;x<640;++x){let y=219+Math.sin(x*.03+2)*8;rect(x,y,1,100,'#142949');rect(x,y,1,4,'#3f6898')}
+ for(let x of [0,22,201,224,535,590,631])pine(x,234,38+Math.floor(rnd()*57),'#122543','#21416b','#6594bd');
+ for(let x=0;x<640;x+=3) {let h=rnd()*5;rect(x,245-h,3,h,'#a6d9f5')}
+ rect(0,floor,640,47,grad(floor,45,'#4799cb','#235289','#193157'));
+ for(let x=0;x<640;x+=16) {
+   const k=rnd()*19+13;
+   poly('#4488bd',x,252,x+13,254,x+4,247+k);
+   poly('#74bfe6',x+9,252,x+15,253,x+12,247+k*.77);
+   if(x%48==0){rect(x+3,265,4,3,'#699fd1');rect(x-4,276,3,3,'#4079af')}
+ }
+ rect(0,floor,640,9,'#b8ebfe');rect(0,floor,640,4,'#f1ffff');
+ for(let x=0;x<640;x+=7)rect(x,250,4,rnd()*6,'#b8ebfe');
+ if(level==2){rect(0,167,640,78,grad(167,78,'#30c5dbb5','#124b86ee'));rect(0,167,640,2,'#c1fffd');for(let i=0;i<60;i++)rect(rnd()*640,168+rnd()*68,rnd()*24,1,'#68dbe699')}
+ back=c.getImageData(0,0,width,height);
+}
+function bot(x,y,dir,walk,pound,carry,t){
+ c.save();c.translate(Math.round(x),Math.round(y));c.scale(dir,1);
+ const ink='#071936', w='#f2fbff', blue='#5883ca', a=walk?Math.round(Math.sin(t*.31)*4):0;
+ for(let k of [-1,1]){rect(k*6-6,-9,12,9,ink);rect(k*6-4,-7,9,5,blue);rect(k*6-3,-5,7,3,w)}
+ c.translate(0,walk?-Math.abs(a)*.7:pound?4:0);
+ rect(-12,-24,24,18,ink);rect(-9,-22,18,13,blue);rect(-8,-22,15,10,w);
+ rect(-13,-24,26,6,'#f26e36');rect(-20-a,-22,12,5,'#ff9742');rect(-23-a,-20,7,4,'#ffbf4c');
+ rect(-12,-41,24,21,ink);rect(-16,-37,32,14,ink);rect(-10,-39,20,17,w);rect(-14,-35,28,11,'#bdd8f4');
+ rect(-10,-35,24,11,ink);rect(-9,-34,22,7,'#14456a');rect(-3,-33,4,6,'#73f9fa');rect(7,-33,4,6,'#73f9fa');
+ rect(-16,-33,6,8,ink);rect(-15,-32,4,6,'#f7a23a');if(carry){
+   for(const side of [-1,1]){
+     const hand=side*11, lift=walk?Math.abs(a)*.7:0;
+     rect(side*16-4,-50+lift,8,31,ink);rect(side*16-2,-48+lift,4,25,blue);
+     rect(hand-6,-56+lift,13,10,ink);rect(hand-4,-54+lift,9,6,w)
+   }
+ }else{rect(9,-18+a,9,9,ink);rect(11,-16+a,5,5,w)}
+ c.restore()
+}
+function drone(x,y,kind,t){
+ c.save();c.translate(Math.round(x),Math.round(y));
+ let k=kind===0?'#ff8445':kind===1?'#ff87c8':'#cb93ff', blink=Math.sin(t*.18);
+ if(kind===0)for(let i of [-1,1]){rect(i*10-3,-8,7,8,'#271e44');rect(i*10-2,-6,5,4,'#e36143')}
+ if(kind===1){rect(-2,-31,4,12,'#18274b');rect(-14,-32,28,4,'#19203d');rect(-12,-31,24,2,'#ffd2e8');rect(-4,-35,8,5,k)}
+ if(kind===2){poly('#eeaeff',9,-13,23,-24+blink*2,23,-3+blink*2);rect(-4,-29,10,9,k)}
+ rect(-11,-24,22,21,'#191934');rect(-15,-20,30,14,'#191934');rect(-9,-22,18,17,k);rect(-13,-18,26,10,k);rect(-5,-22,10,4,'#ffebb1');
+ rect(-11,-17,21,9,'#301938');rect(-9,-15,4,4,'#ffe997');rect(3,-15,4,4,'#ffe997');
+ c.restore()
+}
+function ice(x,y,w,h,kind,time,phase,crack,t){
+ x=Math.round(x)+(crack?(t%8<4?1:-1):0);y=Math.round(y);
+ rect(x-w/2-2,y-h-2,w+4,h+4,'#112c52');rect(x-w/2,y-h,w,h,'#a8faff');
+ rect(x-w/2+2,y-h+2,w-4,h-4,'#329cde');c.save();c.translate(x,y-4);c.scale(kind===0?.78:.64,kind===1?.69:.78);drone(0,0,kind,0);c.restore();
+ rect(x-w/2+2,y-h+2,w-4,h-4,'#69e5ff88');rect(x-w/2+3,y-h+2,w-6,3,'#efffff');
+ poly('#ecffffbd',x-w/2+3,y-8,x+w/2-10,y-h+3,x+w/2-4,y-h+3,x-w/2+3,y-2);
+ if(crack)poly('#0d5b9b',x-3,y-h,x+4,y-h*.55,x-2,y-h*.5,x+3,y,x-6,y-h*.55,x,y-h*.6);
+ if(phase!==6){rect(x-14,y-h-10,28,4,'#102041');rect(x-13,y-h-9,Math.ceil(26*Math.min(1,time/freezeDuration)),2,crack?'#ff9059':'#9cf7ff')}
+}
+function paint(){
+ const st=new Float32Array(core.memory.buffer,core.readState(),256);
+ let j=0;const pop=()=>st[j++],box=()=>[pop()*2,floor-pop()*2,pop()*4,pop()*2];
+ const stage=pop(),frame=pop(),[x,y]=box(),dir=pop(),vx=pop(),ground=pop(),pounding=pop(),carry=pop(),fired=pop(),captures=pop(),grabbed=pop(),thrown=pop(),defeats=pop(),smashes=pop(),thaws=pop();
+ let n=pop(),remain=0,live=0;const t=reduced?0:frame;
+ c.putImageData(back,0,0);
+ for(let i=0;i<63;i++){let sx=(i*131+Math.sin(t*.02+i)*6+640)%640,sy=(i*83+t*(.12+(i%4)*.08))%244;rect(sx,sy,i%6?1:2,i%6?1:2,'#d4f4ffbc')}
+ if(level===2) for(let i=0;i<13;i++)rect(i*54+(t*.4)%45,167+Math.sin(i+t*.1),14,2,'#e0ffff');
+ for(let i=0;i<n;i++){
+   let [tx,ty]=box(),kind=pop(),gone=pop(),frozen=pop();
+   if(!gone){remain++; if(!frozen) drone(tx,ty+(kind?Math.sin(t*.08+i):0),kind,t)}
+ }
+ for(let i=0;i<6;++i){
+    const [x1,y1,w,h]=box(),phase=pop(),time=pop(),kind=pop(),crack=pop();
+    if(phase){live++;ice(x1,y1,w,h,kind,time,phase,crack,t)}
+ }
+ for(let i=0;i<2;++i){const [sx,sy]=box(),life=pop(),dx=pop();if(life){
+    for(let d=1;d<=3;d++)rect(sx-d*dx*1.3-3,sy-9+d,9-d*2,9-d*2,'#7ed8fa99');
+    circle(Math.round(sx),Math.round(sy)-6,7,'#158bd1');circle(Math.round(sx),Math.round(sy)-6,5,'#96fbff');star(sx,sy-6,4,'white')
+ }}
+ rect(x-12,245,24,2,'#7eb6d8');bot(x,y,dir,vx&&ground,pounding,carry,t);
+ for(let i=0;i<8;i++){let sx=pop()*2,sy=floor-pop()*2,age=pop();if(age<=20 && !reduced){
+   for(let q=0;q<11;++q){let a=q*6.283/11,d=age*(1+q%3*.48);star(sx+Math.cos(a)*d,sy+Math.sin(a)*d+age*.04*age,age<9?2:1,q%2?'#aafaff':'#ffffff')}
+ }}
+ let hint=!remain?'All clear! Restart or pick another environment.':carry?'Release X to throw the block in the direction you face.':thrown&&defeats?'You knocked out '+defeats+(defeats===1?' target.':' targets.')+' Try a ground pound next.':
+ live?stage===2?'Ride the floating ice. A ground pound dips it under the water before it bobs back up.':stage===1?'Jump onto the ice before it drops, or catch it on the ground.':'Walk into the block holding X. Release X to throw it.':
+ thaws?'The ice thawed. Freeze it again and try a ground pound.':smashes?'Block shattered! Try another target.':
+ ['Press Z to freeze the first target.','Press Z to bounce a shot into the flying target.','Press Z to freeze the swimmer and watch the block rise.'][stage];
+ if($('#hint').textContent!==hint)$('#hint').textContent=hint;
+}
+const bits={ArrowLeft:1,KeyA:1,ArrowRight:2,KeyD:2,Space:4,ArrowUp:4,KeyZ:8,KeyX:16,ArrowDown:32,KeyS:32};
+const active=new Map();
+function update(key,b){
+ const old=held;if(b)active.set(key,b);else active.delete(key);
+ held=0;for(let bit of active.values())held|=bit;pressed|=held&~old;
+ for(let el of $$('.keys button')) el.classList.toggle('down',!!(held&Number(el.dataset.bit)));
+}
+function stop(){active.clear();update('',0);pressed=0}
+function pause(on){paused=on;stop();$('#overlay').style.display=on?'grid':'none';$('#pause').textContent=on?'▶  Resume':'Ⅱ  Pause'}
+function start(i){level=i;pause(false);core.reset(i);backdrop();paint();$$('nav button').forEach((el,k)=>el.setAttribute('aria-pressed',i===k))}
+$$('nav button').forEach((el,i)=>el.onclick=()=>start(i));$('#restart').onclick=()=>start(level);$('#pause').onclick=()=>pause(!paused);
+for(let el of $$('.keys button')){
+ el.onpointerdown=e=>{e.preventDefault(); if(paused)pause(false); el.setPointerCapture(e.pointerId);update(e.pointerId,+el.dataset.bit)};
+ el.onlostpointercapture=el.onpointercancel=el.onpointerup=e=>update(e.pointerId,0);
+ el.oncontextmenu=e=>e.preventDefault();
+}
+onkeydown=e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.code==='KeyR'&&!e.repeat)start(level);
+ if(e.code==='KeyP'&&!e.repeat)pause(!paused);
+ if(!bits[e.code])return;e.preventDefault();if(!e.repeat){if(paused)pause(false);update(e.code,bits[e.code])}
+};
+onkeyup=e=>{if(bits[e.code])update(e.code,0)};onblur=()=>pause(true);
+start(0);
+let last=performance.now(),bank=0;
+function loop(now){
+ bank+=Math.min(90,now-last);last=now;
+ if(!paused){while(bank>=1000/60){core.tick(held,pressed);pressed=0;bank-=1000/60}paint()}
+ else bank=0;requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script></body></html>

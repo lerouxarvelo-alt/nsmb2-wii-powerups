@@ -1,0 +1,20 @@
+# Credits and file ownership
+
+The project’s original C++, Python, JavaScript, documentation and standalone demo are available under the [MIT License](../LICENSE). Contributors keep their own copyright. Referenced tools and third-party projects retain their respective licenses.
+
+## Build dependencies
+
+- **Gimzie and SMBNext contributors** maintain [nsmb2-headers](https://github.com/SMBNext/nsmb2-headers/tree/c4ad331052eb1014b6d442f5162d4e8815f0e811). The local build uses its class definitions, loader, service assembly and symbol addresses. Its [MIT notice](SMBNext-LICENSE.txt) is preserved here.
+- [RicBent’s Magwi](https://github.com/RicBent/magwi) and the [Arm GNU Toolchain](https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads) build and link the 3DS code.
+- [resvg-js](https://github.com/thx/resvg-js) renders the project’s vector art. [Zig](https://ziglang.org/) builds the standalone WebAssembly demo.
+- [Unicorn](https://www.unicorn-engine.org/) executes ARM fixtures. [Azahar](https://github.com/azahar-emu/azahar) and [Luma3DS](https://github.com/LumaTeam/Luma3DS) were used for testing.
+
+## Behavior and file-format references
+
+The [NSMBW Community](https://github.com/NSMBW-Community/NSMBW-Decomp) documented Wii behavior that informed the 3DS implementation. Useful starting points include [iceballs](https://github.com/NSMBW-Community/NSMBW-Decomp/blob/e382c90641b0942776cde41cd485052cbef24d12/source/dol/bases/d_a_iceball.cpp#L362-L456), [ice blocks](https://github.com/NSMBW-Community/NSMBW-Decomp/blob/e382c90641b0942776cde41cd485052cbef24d12/source/dol/bases/d_a_ice.cpp#L1489-L1947), [lifting](https://github.com/NSMBW-Community/NSMBW-Decomp/blob/e382c90641b0942776cde41cd485052cbef24d12/source/dol/bases/d_a_player.cpp#L3025-L3095), [sliding](https://github.com/NSMBW-Community/NSMBW-Decomp/blob/e382c90641b0942776cde41cd485052cbef24d12/source/dol/bases/d_a_player.cpp#L1655-L1917) and [flight](https://github.com/NSMBW-Community/NSMBW-Decomp/blob/e382c90641b0942776cde41cd485052cbef24d12/source/dol/bases/d_a_player.cpp#L7419-L7626).
+
+[BerryBush’s animation formats](https://github.com/hayden0729/berrybush/blob/master/berrybush/wii/animation.py) and [BrawlCrate’s channel flags](https://github.com/soopercool101/BrawlCrate/blob/master/BrawlLib/Wii/Models/AnimationCode.cs) helped cross-check the curve reader.
+
+## Local game files
+
+Nintendo owns the original games and their characters and assets. This project is independent and unofficial. Its MIT license covers the project’s contributions. It grants no rights to Nintendo content. The build reads your own local copies to create the playable overlay. Converted models, texture data, animation tracks, audio and compiled game files stay on your machine.

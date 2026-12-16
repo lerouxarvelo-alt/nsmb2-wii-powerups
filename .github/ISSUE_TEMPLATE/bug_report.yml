@@ -1,0 +1,49 @@
+name: Bug or freeze
+description: Report unexpected movement, graphics, audio or a lockup.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A hard freeze without an error screen is worth reporting. Skip any steps you can't repeat safely.
+        Please keep game files, saves, console IDs, network addresses, memory dumps and private builds off GitHub.
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: "v1.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where did it happen?
+      options:
+        - Physical 3DS or 2DS
+        - Azahar
+        - Standalone browser demo
+        - Other or build tools
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup and starting point
+      description: Include game edition, level, character, previous and new forms, reserve item and any other active mods. For the demo include the scene and browser.
+      placeholder: USA Gold, 1-1, Luigi, Penguin → Propeller, Ice in reserve
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What led up to it?
+      description: Include the last button or tap. Was a pickup, pipe, menu, water entry or map change in progress?
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior
+      description: Mention how often it happens and whether the sound kept playing or an error appeared.
+    validations:
+      required: true
