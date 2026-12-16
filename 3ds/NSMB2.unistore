@@ -1,0 +1,58 @@
+{
+  "storeInfo": {
+    "title": "NSMB2 Wii Power-Ups",
+    "author": "lerouxarvelo-alt",
+    "description": "Wii Power-Ups for NSMB2 digital Gold Edition (USA)",
+    "file": "NSMB2.unistore",
+    "url": "https://raw.githubusercontent.com/lerouxarvelo-alt/nsmb2-wii-powerups/main/3ds/NSMB2.unistore",
+    "version": 3,
+    "revision": 1
+  },
+  "storeContent": [
+    {
+      "info": {
+        "title": "NSMB2 Wii Power-Ups",
+        "author": "lerouxarvelo-alt",
+        "version": "v1.1.1",
+        "console": [
+          "3DS"
+        ],
+        "category": [
+          "game",
+          "utility"
+        ],
+        "description": "USA digital Gold required. After download, boot GodMode9 with START. Choose HOME > Scripts > NSMB2-Wii.",
+        "last_updated": "2026-12-16 at 23:36 (UTC)",
+        "wiki": "https://github.com/lerouxarvelo-alt/nsmb2-wii-powerups/blob/main/docs/INSTALL.md",
+        "installed_files": [
+          "sdmc:/gm9/scripts/NSMB2-Wii.gm9",
+          "sdmc:/gm9/in/NSMB2-Wii/NSMB2-Wii-1.1.1.bpm"
+        ]
+      },
+      "Download 3DS patch": [
+        {
+          "type": "promptMessage",
+          "message": "USA Gold required. Download patch?\nThen boot with START and use\nGodMode9 > HOME > Scripts\n> NSMB2-Wii."
+        },
+        {
+          "type": "mkdir",
+          "directory": "sdmc:/gm9/in/NSMB2-Wii/"
+        },
+        {
+          "type": "mkdir",
+          "directory": "sdmc:/gm9/scripts/"
+        },
+        {
+          "type": "downloadFile",
+          "file": "https://github.com/lerouxarvelo-alt/nsmb2-wii-powerups/releases/download/v1.1.1/NSMB2-Wii-1.1.1.bpm",
+          "output": "sdmc:/gm9/in/NSMB2-Wii/NSMB2-Wii-1.1.1.bpm"
+        },
+        {
+          "type": "downloadFile",
+          "file": "https://github.com/lerouxarvelo-alt/nsmb2-wii-powerups/releases/download/v1.1.1/NSMB2-Wii.gm9",
+          "output": "sdmc:/gm9/scripts/NSMB2-Wii.gm9"
+        }
+      ]
+    }
+  ]
+}

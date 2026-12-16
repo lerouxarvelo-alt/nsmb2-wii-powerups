@@ -9,7 +9,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 EXTENSIONS = {".cjs", ".cpp", ".csv", ".hpp", ".json", ".md", ".py", ".svg", ".txt", ".yml"}
-TOP = {"LICENSE", ".gitignore", ".gitattributes"}
+NAMED_FILES = {"LICENSE", ".gitignore", ".gitattributes", "3ds/NSMB2-Wii.gm9", "3ds/NSMB2.unistore"}
 GENERATED = {"FrostAtlas.hpp", "WiiTracks.hpp", "WiiWind.hpp", "WiiMeshes.hpp", "WiiItems.hpp"}
 SENSITIVE = re.compile(
     r"(?i)(?:/(?:Users|home)/[^/\s]+/|[a-z]:\\Users\\[^\\]+\\|"
@@ -30,7 +30,7 @@ def check(name, mode):
     if path.name in GENERATED or any(p.lower() in {"private", "build", "original", "romfs", "exefs", "node_modules"}
                                      for p in path.parts):
         raise ValueError("private or generated file")
-    if name not in TOP and path.suffix not in EXTENSIONS:
+    if name not in NAMED_FILES and path.suffix not in EXTENSIONS:
         raise ValueError("review this file type before including it")
     blob = git("show", ":" + name)
     if len(blob) > 512 * 1024 or b"\x00" in blob:
@@ -40,7 +40,7 @@ def check(name, mode):
         raise ValueError("check for a credential, personal path, network address or embedded data")
     if path.suffix == ".py":
         ast.parse(text, filename=name)
-    if path.suffix == ".json":
+    if path.suffix in (".json", ".unistore"):
         json.loads(text)
     if path.suffix == ".svg" and re.search(r"<(?:image|script|foreignObject)\b|href\s*=", text, re.I):
         raise ValueError("unexpected embedded SVG content")

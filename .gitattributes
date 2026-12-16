@@ -1,3 +1,6 @@
 * text=auto eol=lf
 ui/lettering.svg linguist-generated=true
+3ds/NSMB2-QR.svg linguist-generated=true
+3ds/NSMB2-Wii.gm9 text eol=lf
+3ds/NSMB2.unistore text eol=lf
 package-lock.json linguist-generated=true

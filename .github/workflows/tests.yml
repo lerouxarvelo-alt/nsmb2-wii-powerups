@@ -23,6 +23,8 @@ jobs:
         run: for file in ui/*.cjs; do node --check "$file" || exit 1; done
       - name: Exercise source-only checks
         run: python3 -B tests/Source.py
+      - name: Test the player patch and 3DS installer
+        run: python3 -B tests/Installer.py
       - name: Compile with GCC
         run: CXX=g++ python3 -B tools/test.py
       - name: Check memory safety with Clang

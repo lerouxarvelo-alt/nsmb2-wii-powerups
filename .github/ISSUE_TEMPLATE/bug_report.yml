@@ -1,5 +1,5 @@
 name: Bug or freeze
-description: Report unexpected movement, graphics, audio or a lockup.
+description: Report an installation problem, unusual gameplay, graphics, audio or a lockup.
 title: "[Bug] "
 body:
   - type: markdown
@@ -11,7 +11,7 @@ body:
     id: version
     attributes:
       label: Version or commit
-      placeholder: "v1.1.0"
+      placeholder: "v1.1.1"
     validations:
       required: true
   - type: dropdown
@@ -19,6 +19,7 @@ body:
     attributes:
       label: Where did it happen?
       options:
+        - 3DS install with Universal-Updater or GodMode9
         - Physical 3DS or 2DS
         - Azahar
         - Other or build tools
@@ -28,7 +29,7 @@ body:
     id: setup
     attributes:
       label: Setup and starting point
-      description: Include game edition, level, character, previous and new forms, reserve item and any other active mods.
+      description: For installation, include game edition, app versions and the exact message. For gameplay, include the level, character, forms, reserve item and any other mods.
       placeholder: USA Gold, 1-1, Luigi, Penguin → Propeller, Ice in reserve
     validations:
       required: true

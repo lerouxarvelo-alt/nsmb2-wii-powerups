@@ -1,0 +1,294 @@
+# NSMB2 Wii Power-Ups v1.1.1 by lerouxarvelo-alt
+# Only USA digital Gold. All writes stay on the SD card.
+# Run from GodMode9 > HOME > Scripts after the download.
+set PREVIEW_MODE "NSMB2 Wii Power-Ups\nUSA digital Gold Edition\nSD card install"
+set ERRORMSG "Setup stopped. No game or save files were changed."
+set PATCH "0:/gm9/in/NSMB2-Wii/NSMB2-Wii-1.1.1.bpm"
+set DEST "0:/luma/titles/0004000000137E00"
+set CONTENT "A:/title/00040000/00137E00/content"
+set WORK "0:/gm9/out/NSMB2-$[DATESTAMP]-$[TIMESTAMP]"
+set SRC "$[WORK]/input"
+set NEW "$[WORK]/overlay"
+
+# Refuse to merge with an existing overlay, even if it is another version.
+if exist "$[DEST]"
+    goto existing
+end
+if not sha "$[PATCH]" 59DBC951EBFE019876B272F9F9E293897D9DF770D1E2CAA77ACFB545EAFCBB3E
+    echo "Missing or damaged patch.\nDownload again in Universal-Updater."
+    goto done
+end
+if not isdir "$[CONTENT]"
+    goto unsupported
+end
+
+# A manual may also be installed. Match the exact game header.
+set APP "none"
+for "$[CONTENT]" *.app
+    if imgmount "$[FORPATH]"
+        if sha "G:/extheader.bin" C0112FE5DC8F9AE1B416862D5646065E0AF289F5B6948A3013CA078661772358
+            set APP "$[FORPATH]"
+        end
+        imgumount
+    end
+next
+if chk "$[APP]" "none"
+    goto unsupported
+end
+if exist "$[WORK]"
+    echo "Temporary folder already exists.\nRun this script again."
+    goto done
+end
+if not ask "Install Wii Power-Ups for USA Gold?\nKeep 40 MiB free on the SD card.\nYour save and game stay unchanged."
+    goto done
+end
+
+# Work in a new, private directory until every result is verified.
+if not mkdir "$[SRC]"
+    goto badsource
+end
+if not mkdir "$[NEW]"
+    goto badsource
+end
+if not extrcode "$[APP]" "$[SRC]/code.bin"
+    goto badsource
+end
+if not imgmount "$[APP]"
+    goto badsource
+end
+if not cp "G:/extheader.bin" "$[SRC]/exheader.bin"
+    imgumount
+    goto badsource
+end
+if not cp "G:/romfs/Effect/Common_Ctr.ptcl" "$[SRC]/romfs/Effect/Common_Ctr.ptcl"
+    imgumount
+    goto badsource
+end
+if not cp "G:/romfs/Layout/PlaySceneInfoMeter.arc" "$[SRC]/romfs/Layout/PlaySceneInfoMeter.arc"
+    imgumount
+    goto badsource
+end
+if not cp "G:/romfs/Layout/StockIcon.arc" "$[SRC]/romfs/Layout/StockIcon.arc"
+    imgumount
+    goto badsource
+end
+if not cp "G:/romfs/Layout/MapSceneTop.arc" "$[SRC]/romfs/Layout/MapSceneTop.arc"
+    imgumount
+    goto badsource
+end
+if not cp "G:/romfs/Sound/BigRedSound.bcsar" "$[SRC]/romfs/Sound/BigRedSound.bcsar"
+    imgumount
+    goto badsource
+end
+if not cp "G:/romfs/Model/Player/Mario.bcres" "$[SRC]/romfs/Model/Player/Mario.bcres"
+    imgumount
+    goto badsource
+end
+if not cp "G:/romfs/Model/Player/Luigi.bcres" "$[SRC]/romfs/Model/Player/Luigi.bcres"
+    imgumount
+    goto badsource
+end
+if not cp "G:/romfs/Model/Item/I_fireflower.bcres" "$[SRC]/romfs/Model/Item/FrostPenguin.bcres"
+    imgumount
+    goto badsource
+end
+if not cp "G:/romfs/Model/Item/I_fireflower.bcres" "$[SRC]/romfs/Model/Item/FrostPropeller.bcres"
+    imgumount
+    goto badsource
+end
+imgumount
+
+# Verify every input before invoking the multi-file patcher.
+if not sha "$[SRC]/code.bin" 91747853CAEBC232DAA6187E273B51B896DE5961E73D935089F3343F826256F9
+    goto badsource
+end
+if not sha "$[SRC]/exheader.bin" C0112FE5DC8F9AE1B416862D5646065E0AF289F5B6948A3013CA078661772358
+    goto badsource
+end
+if not sha "$[SRC]/romfs/Effect/Common_Ctr.ptcl" 992E85FFAC599C5355346FE39FC9ED26F60CA543649A7CDB4567AD544828BB2D
+    goto badsource
+end
+if not sha "$[SRC]/romfs/Layout/PlaySceneInfoMeter.arc" 33D52076FF2110051DCCC8386F702D78DFEA14B1C97FADD19D9107D58C6A6B7E
+    goto badsource
+end
+if not sha "$[SRC]/romfs/Layout/StockIcon.arc" 70D0E3AB5C0AE233ADDCA6C55DCBF31E16AECED5720B9BFF24E70C4E6CA147B2
+    goto badsource
+end
+if not sha "$[SRC]/romfs/Layout/MapSceneTop.arc" 051E741F9FDD20B8F01FCE6B9CEEFF1ADF3AB43BF4F65C8091339A9B9834CB00
+    goto badsource
+end
+if not sha "$[SRC]/romfs/Sound/BigRedSound.bcsar" BB69104329F552BB38B3605141445FF3D5D6B164690580D1B3981FEBD071AE70
+    goto badsource
+end
+if not sha "$[SRC]/romfs/Model/Player/Mario.bcres" AF5C1E34531F6EBC75778C6F10B91F5DA61C12F81CD4665D10896C106A995D03
+    goto badsource
+end
+if not sha "$[SRC]/romfs/Model/Player/Luigi.bcres" 66DC65189F5643A00C912786BEA93B50A46C27A6D44A9BC1FDC17EA4067C074B
+    goto badsource
+end
+if not sha "$[SRC]/romfs/Model/Item/FrostPenguin.bcres" 34A46C34CA576326BA547E8171CA5FD82F49737F5C2FA00B15E266E85CF82074
+    goto badsource
+end
+if not sha "$[SRC]/romfs/Model/Item/FrostPropeller.bcres" 34A46C34CA576326BA547E8171CA5FD82F49737F5C2FA00B15E266E85CF82074
+    goto badsource
+end
+
+if not applybpm "$[PATCH]" "$[SRC]" "$[NEW]"
+    goto badpatch
+end
+if not sha "$[NEW]/code.bin" 25F1A05AD191C489FFBBCC9764817ACE8AE24F4FDB0590C270DC970907C6F1D4
+    goto badpatch
+end
+if not sha "$[NEW]/exheader.bin" 0344B8F0EAA7D6A409DD28287372D42A24F4A2BEBCD29BB3605715886D229730
+    goto badpatch
+end
+if not sha "$[NEW]/romfs/Effect/Common_Ctr.ptcl" 1B9740564D907D3EF947BA9922D3D7C8FDBEBDA405CE38D01448466577B4F807
+    goto badpatch
+end
+if not sha "$[NEW]/romfs/Layout/PlaySceneInfoMeter.arc" 69947251E3345AB4D6DC3227BBFBA77591BC1620859504D9C742F72E7333492D
+    goto badpatch
+end
+if not sha "$[NEW]/romfs/Layout/StockIcon.arc" 62A19346DBAD2197F64EA245EEA57D667AF1B5F54494FB786DC391C86A40E294
+    goto badpatch
+end
+if not sha "$[NEW]/romfs/Layout/MapSceneTop.arc" 91FE9F6E639C03BA521DC36378B896E8F33CC229F5FBC2219F1FF211E6C77F65
+    goto badpatch
+end
+if not sha "$[NEW]/romfs/Sound/BigRedSound.bcsar" 6A682B1E74E84886A787FCCABD85C4011EAB799267BA2A8CC06FF1854E6FC7BA
+    goto badpatch
+end
+if not sha "$[NEW]/romfs/Model/Player/Mario.bcres" 50D4247EF206909EAF4A0684251228CC023D48CAC15ECB7DD5A91D6D9CF0DD57
+    goto badpatch
+end
+if not sha "$[NEW]/romfs/Model/Player/Luigi.bcres" EABFFBA8085FF314536F21261E53251D9DD479F8360A538D4BE5C6AB216D4570
+    goto badpatch
+end
+if not sha "$[NEW]/romfs/Model/Item/FrostPenguin.bcres" FFF80E7F02F61D963016E3AF9791A5988A0AAC45C8FBE07D6F6A9452E9167626
+    goto badpatch
+end
+if not sha "$[NEW]/romfs/Model/Item/FrostPropeller.bcres" E3932D42CD62669D45FB671C9A157327141084DA6E7EA98B61DC4AC2270B502E
+    goto badpatch
+end
+
+# The SD-to-SD move is a directory rename. Never merge two mods.
+if not isdir "0:/luma/titles"
+    if not mkdir "0:/luma/titles"
+        goto conflict
+    end
+end
+if exist "$[DEST]"
+    goto conflict
+end
+if not mv -n "$[NEW]" "$[DEST]"
+    goto conflict
+end
+rm -o -s "$[WORK]"
+echo "Wii Power-Ups installed!\nEnable game patching in Luma3DS.\nRestart and open Gold, Solo Play.\nLook for Power-Ups in 1-1."
+goto done
+
+@unsupported
+echo "USA digital Gold was not found.\nUse the matching installed game.\nCartridges are unsupported."
+goto done
+
+@badsource
+echo "Could not verify the game files.\nCheck USA Gold and SD free space.\nNo overlay was installed."
+goto cleanup
+
+@badpatch
+echo "Patch or output check failed.\nNo overlay was installed."
+goto cleanup
+
+@conflict
+echo "Could not activate the new folder.\nCheck SD space and existing mods."
+@cleanup
+rm -o -s "$[WORK]"
+goto done
+
+@existing
+if not sha "$[DEST]/code.bin" 25F1A05AD191C489FFBBCC9764817ACE8AE24F4FDB0590C270DC970907C6F1D4
+    goto occupied
+end
+if not sha "$[DEST]/exheader.bin" 0344B8F0EAA7D6A409DD28287372D42A24F4A2BEBCD29BB3605715886D229730
+    goto occupied
+end
+if not sha "$[DEST]/romfs/Effect/Common_Ctr.ptcl" 1B9740564D907D3EF947BA9922D3D7C8FDBEBDA405CE38D01448466577B4F807
+    goto occupied
+end
+if not sha "$[DEST]/romfs/Layout/PlaySceneInfoMeter.arc" 69947251E3345AB4D6DC3227BBFBA77591BC1620859504D9C742F72E7333492D
+    goto occupied
+end
+if not sha "$[DEST]/romfs/Layout/StockIcon.arc" 62A19346DBAD2197F64EA245EEA57D667AF1B5F54494FB786DC391C86A40E294
+    goto occupied
+end
+if not sha "$[DEST]/romfs/Layout/MapSceneTop.arc" 91FE9F6E639C03BA521DC36378B896E8F33CC229F5FBC2219F1FF211E6C77F65
+    goto occupied
+end
+if not sha "$[DEST]/romfs/Sound/BigRedSound.bcsar" 6A682B1E74E84886A787FCCABD85C4011EAB799267BA2A8CC06FF1854E6FC7BA
+    goto occupied
+end
+if not sha "$[DEST]/romfs/Model/Player/Mario.bcres" 50D4247EF206909EAF4A0684251228CC023D48CAC15ECB7DD5A91D6D9CF0DD57
+    goto occupied
+end
+if not sha "$[DEST]/romfs/Model/Player/Luigi.bcres" EABFFBA8085FF314536F21261E53251D9DD479F8360A538D4BE5C6AB216D4570
+    goto occupied
+end
+if not sha "$[DEST]/romfs/Model/Item/FrostPenguin.bcres" FFF80E7F02F61D963016E3AF9791A5988A0AAC45C8FBE07D6F6A9452E9167626
+    goto occupied
+end
+if not sha "$[DEST]/romfs/Model/Item/FrostPropeller.bcres" E3932D42CD62669D45FB671C9A157327141084DA6E7EA98B61DC4AC2270B502E
+    goto occupied
+end
+echo "Wii Power-Ups is already installed.\nAll 11 files match. No changes made."
+goto done
+
+@occupied
+echo "Gold already has a Luma folder.\nBack it up and move it aside first.\nNo files replaced."
+
+@done
+# End of installer.
+# The two MIT notices below cover the project code and SMBNext headers.
+# Nintendo content remains the property of Nintendo.
+#
+# MIT License
+#
+# Copyright (c) 2026 lerouxarvelo-alt and contributors
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+#
+# MIT License
+#
+# Copyright (c) 2025 Gimzie
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.

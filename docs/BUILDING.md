@@ -1,4 +1,6 @@
-# Building and installing
+# Developer build guide
+
+**Want to play?** [Scan the QR on your 3DS](../README.md#install-on-your-3ds) or follow the [player guide](INSTALL.md). Only developers rebuilding the resource files need the Wii inputs below.
 
 Run commands from the root of this repository. The examples use a POSIX shell. The reference build ran on Apple silicon macOS with Python 3.9.6. Keep private files and build output in sibling directories. The scripts never fetch a game or a tool.
 
@@ -105,6 +107,21 @@ For a mounted card, run `python3 -B tools/verify.py /path/to/SD/luma/titles/0004
 Start the digital Gold game from a fresh boot and enter 1-1 in Solo Play. **Power-Ups** should appear below the Star Coins. If you still see Score, check the title ID, patching option and folder depth. If the game locks up, use the [hardware checklist](../tests/Validation-1.1.md#repeating-the-hardware-check) and [issue form](https://github.com/lerouxarvelo-alt/nsmb2-wii-powerups/issues/new/choose).
 
 To roll back, close the game and move this mod’s title folder out of the active patch directory. Restore your previous folder if you had one. Leave your save and unrelated titles alone. Boot the game fresh.
+
+## Reproduce the player patch
+
+For an unchanged release build, use a fresh output directory and the same inputs as above.
+
+```sh
+python3 -B tools/installer.py \
+  --exefs ../gold-exefs --romfs ../gold-romfs \
+  --mod ../local-mod --out ../player-release
+python3 -B tests/Installer.py
+```
+
+The packager verifies the original and final hashes, writes a multi-file BPM patch, checks the generated GodMode9 script and UniStore against [3ds/](../3ds/), and makes a manual SD ZIP. The BPM uses only directory creation and BPS modifications of known files. The two extra item names use copies of Gold’s Fire Flower as their local inputs. The installer reads the installed title on the console, builds the overlay on SD and activates it only after all 11 hashes pass.
+
+[Installer tests](../tests/Installer.py) use generated data, a separate [patch reader](../tests/ReadPatch.py) and an in-memory model of the script. They do not emulate the 3DS firmware. The tracked QR encodes the raw UniStore URL on `main`. For a fork, change `REPO` in [installer.py](../tools/installer.py), generate a QR for your own `STORE_URL` and verify it before distribution. Increment the UniStore revision for new releases.
 
 ## Extra checks
 

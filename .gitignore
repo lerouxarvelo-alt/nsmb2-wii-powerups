@@ -40,6 +40,7 @@ __pycache__/
 *.bin
 *.ips
 *.bps
+*.bpm
 *.xdelta
 *.sav
 *.dmp

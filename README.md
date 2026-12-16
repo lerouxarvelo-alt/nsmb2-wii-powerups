@@ -8,13 +8,20 @@ Freeze a Goomba, carry it up a hill and throw it through a line of enemies. Skim
 
 **USA digital Gold · `0004000000137E00` · Solo Play**
 
-The regular cartridge, other regions, co-op and Coin Rush are outside the supported setup.
+## Install on your 3DS
 
-[Download source](https://github.com/lerouxarvelo-alt/nsmb2-wii-powerups/releases/latest) · [Build and install](docs/BUILDING.md) · [Explore the code](docs/ARCHITECTURE.md) · [Contribute](CONTRIBUTING.md)
+You need **USA digital Gold Edition** installed on a modded 3DS, [Universal-Updater](https://universal-team.net/projects/universal-updater), [GodMode9](https://github.com/d0k3/GodMode9/releases/tag/v2.2.3), [Luma3DS](https://github.com/LumaTeam/Luma3DS/wiki/Optional-features) and 40 MiB free on the SD card. **No Wii files or computer needed.** The download contains only the mod. The regular cartridge, other regions, co-op and Coin Rush are unsupported.
 
-## Build for 3DS
+<a href="https://github.com/lerouxarvelo-alt/nsmb2-wii-powerups/releases/download/v1.1.1/NSMB2-QR.png"><img src="3ds/NSMB2-QR.svg" width="294" height="294" alt="Scan in Universal-Updater to add the NSMB2 Wii Power-Ups store"></a>
 
-The release includes the mod source and build tools. Follow the [build and installation guide](docs/BUILDING.md) to create a playable overlay from your own USA Gold and New Super Mario Bros. Wii USA Rev 2 files. Keep the generated files private.
+1. In **Universal-Updater**, open **Settings → Select UniStore → +**. Tap the QR icon and scan the code above.
+2. Open **NSMB2 Wii Power-Ups**, choose **Download 3DS patch** and wait for the queue to finish.
+3. Power off. Hold **START** while powering on to launch **GodMode9**. Pick it from the menu if prompted. Press **HOME → Scripts → NSMB2-Wii**. Confirm and wait for **Wii Power-Ups installed!**
+4. Power off with **R + START** in GodMode9. Hold **SELECT** while powering on to open Luma3DS. Check **Enable game patching**, then press **START** to save. Open Gold and try **Solo Play → 1-1**.
+
+[Full-size QR](https://github.com/lerouxarvelo-alt/nsmb2-wii-powerups/releases/download/v1.1.1/NSMB2-QR.png) · [Manual SD download](https://github.com/lerouxarvelo-alt/nsmb2-wii-powerups/releases/download/v1.1.1/NSMB2-Wii-PowerUps-1.1.1-3DS.zip) · [Install help and removal](docs/INSTALL.md)
+
+The installer builds a separate Luma folder from your installed game. It checks all 11 files before activating them and leaves existing mods and saves alone. Already playing the verified 1.1 build? The gameplay is identical.
 
 ## In the game
 
@@ -38,13 +45,16 @@ A C++17 compiler and Python 3.9+ are enough for the first checks. Run these from
 ```sh
 python3 -B tools/test.py
 python3 -B tests/Source.py
+python3 -B tests/Installer.py
 ```
+
+To change the mod, see the [developer build guide](docs/BUILDING.md) and [contribution guide](CONTRIBUTING.md). Rebuilding the assets from source has separate requirements.
 
 Try the [five-minute example](docs/ARCHITECTURE.md#first-change-in-five-minutes) to make ice last seven seconds. Start with [IceCore.hpp](src/IceCore.hpp) for freezing, [SuitCore.hpp](src/SuitCore.hpp) for movement or [Reserve.hpp](src/Reserve.hpp) for item swaps. The [code map](docs/ARCHITECTURE.md) explains how those parts reach the game. Forks, ports, experiments and pull requests are welcome.
 
 ## What has been tested
 
-The player confirmed v1.1.0 working on a physical 3DS. A clean rebuild matched [all 11 installed files](manifests/usa-gold.json) byte for byte. Azahar testing covered [90 ordered form switches](tests/Switches-1.1.csv), 100 map round trips and underwater changes with both characters. The [enemy table](tests/Playtest.csv) covers 103 profiles including variants and immune hazards.
+The 1.1 gameplay build worked on a physical 3DS. The v1.1.1 patch reproduced [all 11 installed files](manifests/usa-gold.json) byte for byte in local tests with [GodMode9’s patch reader](https://github.com/d0k3/GodMode9/blob/v2.2.3/arm9/source/game/bps.c). The new QR-to-install process still needs a physical 3DS test. Azahar testing covered [90 ordered form switches](tests/Switches-1.1.csv), 100 map round trips and underwater changes with both characters. The [enemy table](tests/Playtest.csv) covers 103 profiles including variants and immune hazards.
 
 An earlier version occasionally froze during a change or map transition without an error screen. This release fixes several model and timing problems. A full campaign and every possible hardware timing remain unverified. [Read the test notes](tests/Validation-1.1.md) or [report a freeze](https://github.com/lerouxarvelo-alt/nsmb2-wii-powerups/issues/new/choose).
 
@@ -52,4 +62,4 @@ An earlier version occasionally froze during a change or map transition without 
 
 The original code is available under the [MIT License](LICENSE). You can use it, change it, redistribute it and build your own projects with it. Keep the copyright and license notice with copies or substantial portions.
 
-This is an unofficial fan project. Nintendo owns its games, characters and assets. The repository includes no ROMs, extracted models, animation tracks, audio samples or playable game binaries. See [credits and third-party notices](docs/CREDITS.md).
+This is an unofficial fan project. Nintendo owns its games, characters and assets. The source tree contains no game files. The release patch includes adapted resources for the mod and requires your installed game. Nintendo content is outside the MIT license. See [credits and third-party notices](docs/CREDITS.md).

@@ -1,6 +1,6 @@
 # Credits and file ownership
 
-The project’s original C++, Python, JavaScript and documentation are available under the [MIT License](../LICENSE). Contributors keep their own copyright. Referenced tools and third-party projects retain their respective licenses.
+The project’s original C++, Python, JavaScript, installer script and documentation are available under the [MIT License](../LICENSE). Contributors keep their own copyright. Referenced tools and third-party projects retain their respective licenses.
 
 ## Build dependencies
 
@@ -15,6 +15,10 @@ The [NSMBW Community](https://github.com/NSMBW-Community/NSMBW-Decomp) documente
 
 [BerryBush’s animation formats](https://github.com/hayden0729/berrybush/blob/master/berrybush/wii/animation.py) and [BrawlCrate’s channel flags](https://github.com/soopercool101/BrawlCrate/blob/master/BrawlLib/Wii/Models/AnimationCode.cs) helped cross-check the curve reader.
 
-## Local game files
+## 3DS installer
 
-Nintendo owns the original games and their characters and assets. This project is independent and unofficial. Its MIT license covers the project’s contributions. It grants no rights to Nintendo content. The build reads your own local copies to create the playable overlay. Converted models, texture data, animation tracks, audio and compiled game files stay on your machine.
+[Universal-Updater](https://github.com/Universal-Team/Universal-Updater) downloads the patch and script. [GodMode9](https://github.com/d0k3/GodMode9) reads the installed game and applies the BPM. Its [v2.2.3 patch reader](https://github.com/d0k3/GodMode9/blob/v2.2.3/arm9/source/game/bps.c) served as a compatibility reference. [Luma3DS](https://github.com/LumaTeam/Luma3DS) loads the resulting overlay. These programs remain separate from this release.
+
+## Game files
+
+Nintendo owns the original games and their characters and assets. This project is independent and unofficial. Its MIT license covers the project’s contributions. It grants no rights to Nintendo content. The public source tree contains the code for building the mod. The separate player patch carries the changes, including adapted models, textures, animations and audio. It requires a matching installed USA Gold game. The installer reconstructs the patched files on the player's SD card. Keep game dumps, extracted archives, converted build inputs and the finished overlay private.

@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.1.1 · On-console installer
+
+- Add a [Universal-Updater QR](README.md#install-on-your-3ds) and a [manual SD option](docs/INSTALL.md). Players only need their own installed USA digital Gold game on a modded 3DS.
+- Build the Luma overlay from a multi-file patch in GodMode9. Check the download, each game input and all 11 outputs. Leave existing title folders alone.
+- Preserve the tested 1.1 gameplay files byte for byte. No reinstall is needed for that build.
+
 ## v1.1.0 · First public source release
 
 This version corresponds to the 1.1 build tested on a physical 3DS.

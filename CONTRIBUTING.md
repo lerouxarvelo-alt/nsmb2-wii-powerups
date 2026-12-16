@@ -4,11 +4,12 @@ You can fork this project and build your own version without opening a pull requ
 
 ## First run
 
-Use a local checkout and run the following with Python 3.9+ and a C++17 compiler. The first command tests the mechanics, the second checks the importer and test data. The last one enables memory and undefined-behavior checks on supported compilers.
+Use a local checkout and run the following with Python 3.9+ and a C++17 compiler. These commands test the mechanics, importer, data and installer. The last one enables memory and undefined-behavior checks on supported compilers.
 
 ```sh
 python3 -B tools/test.py
 python3 -B tests/Source.py
+python3 -B tests/Installer.py
 CXX=clang++ python3 -B tools/test.py --sanitize
 ```
 
@@ -19,6 +20,7 @@ GitHub runs the source checks on Linux with GCC and Clang. It never needs your g
 - For **gameplay**, make a small failing example in [Mechanics.cpp](tests/Mechanics.cpp) or [Suits.cpp](tests/Suits.cpp). Keep simulation changes separate from the game adapter where possible.
 - For **enemy behavior**, record the profile ID and the observed interaction on land and in water. The [profile table](tests/Playtest.csv) distinguishes a short stun from a solid block.
 - For **visuals or sound**, check a normal form, a custom form and a transition between them. Include the level, character, renderer or console, and frame or audio behavior you saw.
+- For **installer changes**, test cancellation, damaged downloads, incompatible games, a clean install and an existing mod. Keep the download limited to a patch and script.
 - For **ports**, verify the new executable and its symbols independently. Gold offsets are specific to one revision.
 
 ## Before opening a pull request
